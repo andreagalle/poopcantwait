@@ -11,7 +11,16 @@ describe('asset registry', () => {
 
     it('gives every entry a file under public/assets/ (scripts/assets/registry-files.test.mjs checks they exist)', () => {
         for (const entry of Object.values(ASSETS)) {
-            expect(entry.file).toMatch(/^(models|textures|images|audio)\/[a-z0-9/-]+\.(glb|webp|png|ogg|mp3)$/);
+            expect(entry.file).toMatch(/^(hd\/)?(models|textures|images|audio)\/[a-z0-9/-]+\.(glb|webp|png|ogg|mp3)$/);
+        }
+    });
+
+    it('puts every HD twin under hd/, next to a file of the same kind', () => {
+        for (const entry of Object.values(ASSETS)) {
+            if ('hd' in entry) {
+                expect(entry.hd).toMatch(/^hd\/(models|textures|images|audio)\/[a-z0-9/-]+\.(glb|webp|png|ogg|mp3)$/);
+                expect(entry.hd.split('/')[1]).toBe(entry.file.split('/')[0]);
+            }
         }
     });
 });

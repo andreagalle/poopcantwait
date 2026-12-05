@@ -109,7 +109,45 @@ the maintainer and the style is chosen together. Every round, rejected and accep
 | Street prop            | 1,000     | 256 px       | benches, lamps, hydrants                    |
 | Tree                   | 1,500     | 256 px       | seven kinds, drawn with instancing          |
 
-The whole of `public/assets/` stays under 12 MB, and the initial download under 15 MB.
+Each set, felt and HD (below), stays under 12 MB, and the initial download under 15 MB: a player downloads one set.
+
+### HD set
+
+The HD twins live under `public/assets/hd/`, mirroring the felt tree (`hd/models/food/burger.glb`), each in the
+registry as its asset's `hd` file and in the manifest as a record of its own with `"quality": "hd"`. Same ids, same
+roles, same footprints: the views fit them as they fit the felt ones.
+
+| Asset                  | Triangles | Textures            | Preset       |
+| ---------------------- | --------- | ------------------- | ------------ |
+| Benny                  | 32,000    | 2048 px, PBR        | `hd-hero`    |
+| Car, van, bus          | 15,000    | 1024 px, PBR        | `hd-vehicle` |
+| Toilet cabin, props    | 8,000     | 1024 px (512 props) | `hd-prop`    |
+| Tree                   | 6,000     | 1024 px, PBR        | `hd-tree`    |
+| Food or vegetable item | 4,500     | 512 px, PBR         | `hd-food`    |
+| Textures               | n/a       | 2048 px             | `hd-texture` |
+
+How it was made (2026-12-02, about 490 Meshy credits):
+
+- **Images** on Meshy (`meshy_text_to_image`, nano-banana, 3 credits): one photorealistic studio photograph per vehicle
+  and cabin, and 2 by 2 grids for the food, trees and props, cut into one image per item. Prompts start
+  _"Photorealistic studio product photograph of a highly detailed object, real-world materials and proportions"_ and
+  keep the hard rules above (invented designs, no text, no badges, no number plates).
+- **Models** with `meshy_image_to_3d`: meshy-t2.5 smart topology at the table's budget, texture meshy-7 with PBR maps
+  (15 credits each). Food was made lying the way the camera sees it, so it needs no tilt in `FoodView`.
+- **Benny**: the felt Benny's front view re-rendered as a premium plush toy (`meshy_image_to_image`, nano-banana-2),
+  made 3D in a T-pose, then dressed on the felt Benny's rig: `node scripts/assets/transfer-skin.mjs
+public/assets/models/benny/benny.glb <hd.glb> <out.glb>` keeps the 24-joint skeleton and the idle, walk and fall
+  clips and copies each vertex's skin weights from the nearest felt vertices.
+- **Facades**: the felt atlas's 16 tiles, four 2 by 2 grids at a time, redrawn as photographs
+  (`meshy_image_to_image`, nano-banana-2) with the same shop signs, cut into `art/raw/hd/images/`, then
+  `node scripts/assets/facade-atlas.mjs --hd` and `--preset hd-texture`.
+- **Street furniture in code**: `node scripts/assets/hd-street.mjs` builds the four road signs, the traffic light, the
+  lamp post, the bench and the bus shelter from boxes, cylinders and plates, with sign faces drawn as vectors (sharper
+  than a generated texture) and one texture of material swatches; each is one mesh at the game's size, then
+  `--preset hd-prop`. The traffic light's lenses sit where `SignsView` lights them.
+- **Sky and ground**: `node scripts/assets/hd-textures.mjs` draws the sky the HD town is lit by (equirectangular, no
+  sun) and a seamless fine-grained ground tile as bright on average as the felt one.
+- Raw files are in `art/raw/hd/` (git-ignored); the task ids are in the manifest.
 
 ## Conventions
 
@@ -126,7 +164,7 @@ The whole of `public/assets/` stays under 12 MB, and the initial download under 
 
 ## Optimization
 
-`npm run assets:optimize -- <input> <output> --preset <hero|vehicle|prop|food|texture>` wraps glTF Transform:
+`npm run assets:optimize -- <input> <output> --preset <hero|vehicle|prop|food|texture|hd-*>` wraps glTF Transform:
 strip extras, dedup, prune, weld, simplify to the preset's triangle budget with meshoptimizer, resize textures to the
 preset's maximum and convert them to WebP. It prints triangles, texture sizes and bytes before and after. Check every
 result with the `inspect-glb` and `calibrate-model` skills before using it.
@@ -138,6 +176,9 @@ result with the `inspect-glb` and `calibrate-model` skills before using it.
 | `prop`    | 1,000     | 256 px   | street props (kiosk: `--max-triangles 3000 --max-texture 512`; pop-up: `--max-triangles 2000`) |
 | `food`    | 1,500     | 256 px   | food and vegetables                                                                            |
 | `texture` | n/a       | 1024 px  | 2D images: facades, roads, HUD art (PNG or JPEG in, WebP out)                                  |
+
+The `hd-` presets (`hd-hero`, `hd-vehicle`, `hd-prop`, `hd-tree`, `hd-food`, `hd-texture`) are for the HD set, with the
+budgets of its table above; they keep the PBR maps (metallic-roughness, normal).
 
 Notes:
 

@@ -10,6 +10,8 @@ export interface LaunchParams {
     readonly weight: number | null;
     /** `?countdown=<seconds>` shortens or lengthens the urgency countdown for testing; `null` means the design value. */
     readonly countdownSeconds: number | null;
+    /** `?hd=1` or `?hd=0` loads the HD or the felt assets whatever was chosen before; `null` leaves it to the game. */
+    readonly quality: 'hd' | 'sd' | null;
 }
 
 /** Parses a non-negative decimal number such as `0.5`, `.82` or `12`; anything else gives `null`. */
@@ -26,10 +28,12 @@ export function parseLaunchParams(search: string): LaunchParams {
     const debugText = params.get('debug');
     const weight = decimal(params.get('weight'));
     const countdown = decimal(params.get('countdown'));
+    const hd = params.get('hd')?.trim();
     return {
         seed,
         debug: debugText === '1' || debugText === 'true',
         weight: weight === null ? null : Math.min(1, weight),
-        countdownSeconds: countdown === null ? null : Math.min(600, Math.max(1, countdown))
+        countdownSeconds: countdown === null ? null : Math.min(600, Math.max(1, countdown)),
+        quality: hd === '1' || hd === 'true' ? 'hd' : hd === '0' || hd === 'false' ? 'sd' : null
     };
 }

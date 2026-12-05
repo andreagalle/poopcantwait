@@ -7,13 +7,20 @@
  *   node scripts/assets/facade-atlas.mjs   then   npm run assets:optimize -- tmp/facade-atlas.png \
  *       public/assets/textures/facade-atlas.webp --preset texture --max-texture 1024
  *
- * It reads the generated images under art/raw/images/ (git-ignored: run it where they are).
+ * With --hd it builds the HD twin (tmp/facade-atlas-hd.png, for public/assets/hd/textures/facade-atlas.webp at 2048 px)
+ * from the realistic tiles in art/raw/hd/images/<id>.png, the plain wall and the roof tiles among them.
+ *
+ * It reads the generated images under art/raw/ (git-ignored: run it where they are).
  */
 import { readdirSync } from 'node:fs';
 
 import sharp from 'sharp';
 
+const HD = process.argv.includes('--hd');
 const pick = (id) => {
+    if (HD) {
+        return `art/raw/hd/images/${id}.png`;
+    }
     const dir = `art/raw/images/${id}`;
     return `${dir}/${
         readdirSync(dir)
@@ -42,7 +49,9 @@ const slots = [
 const TILE = 512;
 async function tile(id, normalize) {
     let img;
-    if (id === 'roof-tiles') {
+    if (HD && (id === 'plain' || id === 'roof-tiles')) {
+        img = sharp(pick(`facade.${id}`)).removeAlpha();
+    } else if (id === 'roof-tiles') {
         // Felt roof tiles: rows of scallops, each row offset by half a tile, with stitched seams, over the felt grain
         const rows = 8;
         const cols = 6;
@@ -66,7 +75,9 @@ async function tile(id, normalize) {
             .png()
             .toBuffer();
     }
-    if (id === 'plain') {
+    if (img) {
+        // The HD plain wall and roof tiles are images of their own
+    } else if (id === 'plain') {
         // Plain wall: a corner of the shuttered window's tile, mirrored into a 2x2 block so its edges meet
         const src = pick('facade.window-shutters');
         const crop = await sharp(src).removeAlpha().extract({ left: 30, top: 30, width: 200, height: 200 }).toBuffer();
@@ -116,5 +127,5 @@ const tiles = await Promise.all(slots.map(([id, norm]) => tile(id, norm)));
 await sharp({ create: { width: 4 * TILE, height: 4 * TILE, channels: 3, background: '#ffffff' } })
     .composite(tiles.map((input, i) => ({ input, left: (i % 4) * TILE, top: Math.floor(i / 4) * TILE })))
     .png()
-    .toFile('tmp/facade-atlas.png');
+    .toFile(HD ? 'tmp/facade-atlas-hd.png' : 'tmp/facade-atlas.png');
 console.log('done');
