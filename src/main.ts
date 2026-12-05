@@ -13,6 +13,8 @@ import {
 } from 'playcanvas';
 
 import { loadAssets } from './assets/load';
+import { chooseQuality, loadQualityChoice, readConnection, saveQualityChoice } from './assets/quality';
+import type { AssetId } from './assets/registry';
 import { GameAudio } from './audio/game-audio';
 import { COLLISIONS, FOOD, SIMULATION } from './config/tuning';
 import { cueFor, initialRumble, musicTempo, tickRumble } from './core/audio/director';
@@ -41,13 +43,14 @@ import { combineDirections, TouchInput } from './input/touch';
 import { createGameCamera } from './render/camera';
 import { CameraRig } from './render/camera-rig';
 import { CityView } from './render/city-view';
-import { addSunlight } from './render/lighting';
+import { addSkyLighting, addSunlight } from './render/lighting';
 import { SidewalkMap } from './render/sidewalk-map';
 import { touchDevice, touchOnlyDevice } from './ui/device';
 import { floatText } from './ui/float-text';
 import { showGameOver } from './ui/game-over';
 import { recordHighScore } from './ui/high-score-store';
 import { Hud } from './ui/hud';
+import { LoadingNote } from './ui/loading';
 import { showRelief } from './ui/relief-pop';
 import { loadMuted, saveMuted, Screens } from './ui/screens';
 import { ToiletIndicators } from './ui/toilet-indicators';
@@ -98,8 +101,18 @@ const game = new Game(city, {
     countdownSeconds: params.countdownSeconds ?? undefined
 });
 
-// The models of the art pass so far; anything without one keeps its greybox stand-in
-const models = await loadAssets(app, [
+// The felt town or its realistic HD twin: the player's choice, else what the connection can bring in quickly
+const { connection, measuredMbps } = readConnection();
+const { quality, reason } = chooseQuality({
+    url: params.quality,
+    saved: loadQualityChoice(),
+    connection,
+    measuredMbps
+});
+
+// The models of the art pass; anything without one keeps its greybox stand-in
+const loading = new LoadingNote(document.body, quality);
+const ids: AssetId[] = [
     'texture.facade-atlas',
     'texture.felt-plain',
     'char.benny',
@@ -110,9 +123,18 @@ const models = await loadAssets(app, [
     ...Object.values(PROP_MODELS),
     ...Object.values(TREE_MODELS),
     ...Object.values(SIGN_MODELS)
-]);
+];
+if (quality === 'hd') {
+    ids.push('texture.sky');
+}
+const models = await loadAssets(app, ids, quality, (share) => loading.update(share));
+loading.dispose();
 
 addSunlight(app);
+const sky = models.get('texture.sky');
+if (sky) {
+    addSkyLighting(app, sky);
+}
 const cityView = new CityView(
     app,
     city,
@@ -141,11 +163,22 @@ const playerDebug = params.debug ? new PlayerDebug(mountCityDebugMap(document.bo
 // Screens: the title before the run, pause, game over. The simulation only runs while the run is on screen. On a phone
 // or a tablet they speak of taps instead of keys.
 const touchOnly = touchOnlyDevice();
-const screens = new Screens(document.body, touchOnly);
+// The HD button (or H) on the title screen switches sets: the choice is remembered and the page loads again with it
 let screen: Screen = 'title';
+const switchQuality = () => {
+    if (screen !== 'title') {
+        return;
+    }
+    saveQualityChoice(quality === 'hd' ? 'sd' : 'hd');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('hd');
+    window.location.replace(url.href);
+};
+const screens = new Screens(document.body, touchOnly, switchQuality);
 let muted = loadMuted();
 screens.show(screen);
 screens.showMuted(muted);
+screens.showQuality(quality, reason);
 // Sound starts with the first key press or tap (browser autoplay rules); M or the mute button mutes it
 const audio = new GameAudio(window, muted);
 let rumble = initialRumble();
@@ -168,6 +201,8 @@ const onMenuAction = (action: MenuAction) => {
         screens.showMuted(muted);
         touchControls?.showMuted(muted);
         audio.setMuted(muted);
+    } else if (action === 'quality') {
+        switchQuality();
     } else {
         goTo(nextScreen(screen, action));
     }

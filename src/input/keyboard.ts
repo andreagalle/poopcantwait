@@ -60,8 +60,11 @@ export class KeyboardInput {
     }
 }
 
-/** Menu actions (design: *Controls*): Enter or Space starts and confirms, Escape or P pauses, M mutes. */
-export type MenuAction = Exclude<FlowAction, 'away'> | 'mute';
+/**
+ * Menu actions (design: *Controls*): Enter or Space starts and confirms, Escape or P pauses, M mutes, H switches between
+ * the HD and the felt assets (on the title screen).
+ */
+export type MenuAction = Exclude<FlowAction, 'away'> | 'mute' | 'quality';
 
 const MENU_KEYS: Readonly<Record<string, MenuAction>> = {
     Enter: 'start',
@@ -70,7 +73,9 @@ const MENU_KEYS: Readonly<Record<string, MenuAction>> = {
     p: 'pause',
     P: 'pause',
     m: 'mute',
-    M: 'mute'
+    M: 'mute',
+    h: 'quality',
+    H: 'quality'
 };
 
 /** Listens for the menu keys only; held keys do not repeat an action, and Space never scrolls the page. */

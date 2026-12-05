@@ -1,6 +1,7 @@
 import { Entity, StandardMaterial } from 'playcanvas';
 import type { AppBase, Asset, Color, ContainerResource } from 'playcanvas';
 
+import { isHd } from '../assets/load';
 import type { AssetId } from '../assets/registry';
 import { FOOD } from '../config/tuning';
 import type { JunkFoodId, VegetableId } from '../config/tuning';
@@ -28,8 +29,9 @@ export const FOOD_MODELS: Record<FoodId, AssetId> = {
 /** The models fill a 1 m cube; this is their size across, in metres (design: *Food*: about 1 m across). */
 const MODEL_SIZE = 0.9;
 /**
- * Some models come out standing the way their source image showed them, seen from three-quarters above: these lie
- * them down, in degrees about x then z, so they read from the camera high above (a donut flat, not on its edge).
+ * Some felt models come out standing the way their source image showed them, seen from three-quarters above: these lie
+ * them down, in degrees about x then z, so they read from the camera high above (a donut flat, not on its edge). The
+ * HD models were made lying down already and take no tilt.
  */
 const MODEL_TILT: Partial<Record<FoodId, { x?: number; z?: number }>> = {
     chickenLeg: { z: 90 },
@@ -164,7 +166,7 @@ export class FoodView {
         }
         const entity = (asset.resource as ContainerResource).instantiateRenderEntity();
         entity.setLocalScale(MODEL_SIZE, MODEL_SIZE, MODEL_SIZE);
-        const tilt = MODEL_TILT[kind];
+        const tilt = isHd(asset) ? undefined : MODEL_TILT[kind];
         entity.setLocalEulerAngles(tilt?.x ?? 0, 0, tilt?.z ?? 0);
         slot.root.addChild(entity);
         slot.models.set(kind, entity);

@@ -34,7 +34,8 @@ test('the landing page leads to the game and to the story', async ({ page }) => 
     await page.goto('/');
     await page.getByRole('link', { name: 'Play now' }).click();
     await expect(page).toHaveURL(/\/gottago\/$/);
-    await expect(page.locator('.screen-title')).toBeVisible();
+    // With no ?hd the game picks a set for the connection, and the runner's counts as fast: HD takes longer to load
+    await expect(page.locator('.screen-title')).toBeVisible({ timeout: 60_000 });
     expect(errors).toEqual([]);
 });
 

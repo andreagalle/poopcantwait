@@ -14,7 +14,7 @@
  * times of day, only the project day and how long the agent had been going on its own.
  *
  * A run is the agent's work on its own from one message of the maintainer to the next. Messages that only resume an
- * interrupted session ("continua", "presegui quello che stavi facendo", an interruption) are nudges: they do not end a
+ * interrupted session ("continua", "continua e finisci!", "presegui quello che stavi facendo", an interruption) are nudges: they do not end a
  * run, since at the maintainer's request the story counts the work as if they had never been needed. A run adds up the
  * agent's working time, from each message to its last action before the next one, leaving out the idle time between.
  */
@@ -87,7 +87,9 @@ const hm = (minutes) => `${Math.floor(minutes / 60)}:${String(Math.round(minutes
 
 /** A message that only resumes an interrupted session, and so does not end the agent's run. */
 const isNudge = (text) =>
-    /^(continua|\[Request interrupted by user[^\]]*\]|presegui quello che stavi facendo\b[\s\S]*)$/i.test(text.trim());
+    /^(continua(\s+e\s+finisci)?[\s!.]*|\[Request interrupted by user[^\]]*\]|presegui quello che stavi facendo\b[\s\S]*)$/i.test(
+        text.trim()
+    );
 
 // The agent's working time after each message: from the message to its last action before the next one
 const humanMs = human.map((m) => Date.parse(m.at));

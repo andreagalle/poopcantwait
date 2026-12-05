@@ -1840,9 +1840,76 @@
             </section>
 
             <section
+                class="stage stage--human stage--quote"
+                id="hd-ask"
+                data-t="583:32"
+                data-human="60"
+                data-agent="2611"
+                data-prs="74"
+                data-phase="HD"
+                data-done="M0 M1 M2 M3 M4 M5 M6 M7 M8 M9~"
+            >
+                <div class="stage-inner stage-inner--solo">
+                    <p class="kicker"><span class="tag tag--human">Human</span><span class="when">Message 60</span></p>
+                    <blockquote class="bubble">
+                        “Redo all the assets, more realistic, much more defined, on all the Meshy credits. Keep the old
+                        ones: load one set or the other by connection, or add an HD button. Do it all alone; questions
+                        afterwards!”
+                    </blockquote>
+                    <p class="reply">
+                        <span class="tag tag--agent">Agent</span>Both, then: the game picks a town for the connection,
+                        and an HD button on the title switches it.
+                    </p>
+                </div>
+            </section>
+
+            <section
+                class="stage stage--agent tone-sky"
+                id="hd-town"
+                data-t="654:37"
+                data-alone="1:47"
+                data-human="62"
+                data-agent="2946"
+                data-prs="75"
+                data-phase="HD"
+                data-done="M0 M1 M2 M3 M4 M5 M6 M7 M8 M9~"
+            >
+                <div class="stage-inner flip">
+                    <div class="card">
+                        <p class="kicker">
+                            <span class="tag tag--agent">Agent</span
+                            ><span class="when">Alone for 1 h 47 min · 335 actions</span>
+                        </p>
+                        <h2><span class="m">HD</span>The same town, for real</h2>
+                        <ul class="facts">
+                            <li>
+                                28 Meshy models from 19 images, until the credits ran out: Benny in velour on his felt
+                                rig, 13 foods, 5 vehicles, 7 trees, and the shops with the same signs.
+                            </li>
+                            <li>
+                                Signs, traffic light, lamp, bench and shelter built in code, with sharp vector faces.
+                            </li>
+                            <li>Felt below 8 Mbit/s, HD above: 5 MB or 12 MB, and an HD button to switch.</li>
+                        </ul>
+                    </div>
+                    <figure class="shot">
+                        <img
+                            src="./shots/hd-town.webp"
+                            alt="The HD town from above: a realistic orange hatchback on the asphalt, painted shopfronts with awnings and arched windows with flower boxes, a wooden bench and a zebra crossing"
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <figcaption>The HD town: the same street, made for real.</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section
                 class="stage stage--agent stage--numbers tone-sky"
                 id="who-did-what"
-                data-t="171:30"
+                data-t="654:37"
                 data-human="{{humanMessages}}"
                 data-agent="{{agentActions}}"
                 data-prs="{{pullRequests}}"
@@ -1888,7 +1955,7 @@
                 class="stage stage--end tone-mint"
                 id="next"
                 data-kind="end"
-                data-t="171:30"
+                data-t="654:37"
                 data-human="{{humanMessages}}"
                 data-agent="{{agentActions}}"
                 data-prs="{{pullRequests}}"
@@ -1899,7 +1966,7 @@
                     <div class="card">
                         <h2>What's next</h2>
                         <ul class="facts">
-                            <li>v0.6.0 for the human to merge, then whatever the human asks next.</li>
+                            <li>The HD town for the human to look at, then whatever the human asks next.</li>
                             <li>M9's last check: the frame time on a real phone, in the human's hand.</li>
                             <li>And a new stage here for each of them.</li>
                         </ul>
