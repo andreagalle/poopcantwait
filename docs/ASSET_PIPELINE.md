@@ -214,6 +214,15 @@ Every committed asset has an entry like this:
 Check the provider's current terms for generated outputs (they can differ between free and paid plans, including
 attribution and visibility) and record them. Assets that require attribution are listed in `CREDITS.md`.
 
+**AI-content markers.** Meshy writes an XMP packet into every image it makes (IPTC `DigitalSourceType`
+`trainedAlgorithmicMedia`, `meshy:AIGenerated`, the task id as `meshy:ContentID`), and its Terms of Use (section 2.4)
+ask that such identifiers are not removed. Its GLBs carry none. So:
+
+- Keep the images as downloaded in `art/raw/`; a crop or a resize made with `sharp` drops the XMP unless asked to keep it.
+- `npm run assets:optimize` keeps an image's XMP (`.keepXmp()`).
+- An image put together from Meshy images carries one marker for all of them (`scripts/assets/ai-marker.mjs`): the HD
+  facade atlas lists the four task ids of its source grids, and `scripts/assets/hd-set.test.mjs` checks it.
+
 ## Cost control
 
 - Paid tools (`meshy_*` generation and post-processing, `npm run assets:image`) ask the maintainer for approval in the

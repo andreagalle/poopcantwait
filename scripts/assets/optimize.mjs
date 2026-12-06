@@ -127,9 +127,14 @@ export async function optimizeDocument(document, { maxTriangles, maxTexture, qua
     return { before, after: countTriangles(document) };
 }
 
+/**
+ * Resizes and writes WebP. It keeps the input's XMP, where generators such as Meshy declare an image AI-generated: their
+ * terms ask not to remove that marker (docs/ASSET_PIPELINE.md, Provenance).
+ */
 export async function optimizeImage(input, output, maxTexture) {
     await sharp(input)
         .resize({ width: maxTexture, height: maxTexture, fit: 'inside', withoutEnlargement: true })
+        .keepXmp()
         .webp({ quality: 85 })
         .toFile(output);
 }

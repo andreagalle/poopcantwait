@@ -5,6 +5,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
+import { readMarker } from './ai-marker.mjs';
 import { ground, sky } from './hd-textures.mjs';
 import { fitToRig, transferWeights } from './transfer-skin.mjs';
 
@@ -62,6 +63,16 @@ describe('HD models', () => {
         expect(root.listSkins()).toHaveLength(1);
         expect(root.listSkins()[0].listJoints().length).toBe(24);
         expect(root.listAnimations().map((a) => a.getName())).toEqual(expect.arrayContaining(['idle', 'walk', 'fall']));
+    });
+});
+
+describe('HD textures made on Meshy', () => {
+    it("keep Meshy's AI-content marker (Terms of Use 2.4): the facade atlas, with its four source images", async () => {
+        const { xmp } = await sharp('public/assets/hd/textures/facade-atlas.webp').metadata();
+        const marker = readMarker(xmp);
+        expect(marker).toMatchObject({ aiGenerated: 'true', provider: 'Meshy' });
+        expect(marker.digitalSourceType).toMatch(/trainedAlgorithmicMedia$/);
+        expect(marker.contentId.split(' ')).toHaveLength(4);
     });
 });
 

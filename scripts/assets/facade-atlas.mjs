@@ -8,13 +8,17 @@
  *       public/assets/textures/facade-atlas.webp --preset texture --max-texture 1024
  *
  * With --hd it builds the HD twin (tmp/facade-atlas-hd.png, for public/assets/hd/textures/facade-atlas.webp at 2048 px)
- * from the realistic tiles in art/raw/hd/images/<id>.png, the plain wall and the roof tiles among them.
+ * from the realistic tiles in art/raw/hd/images/<id>.png, the plain wall and the roof tiles among them. They were cut
+ * from four images made on Meshy (grid-facade-a to d), so the atlas carries Meshy's AI-content marker for all four
+ * (scripts/assets/ai-marker.mjs), and the optimizer keeps it.
  *
  * It reads the generated images under art/raw/ (git-ignored: run it where they are).
  */
 import { readdirSync } from 'node:fs';
 
 import sharp from 'sharp';
+
+import { markerXmp, readMarker } from './ai-marker.mjs';
 
 const HD = process.argv.includes('--hd');
 const pick = (id) => {
@@ -124,8 +128,20 @@ async function tile(id, normalize) {
     return buf;
 }
 const tiles = await Promise.all(slots.map(([id, norm]) => tile(id, norm)));
-await sharp({ create: { width: 4 * TILE, height: 4 * TILE, channels: 3, background: '#ffffff' } })
-    .composite(tiles.map((input, i) => ({ input, left: (i % 4) * TILE, top: Math.floor(i / 4) * TILE })))
-    .png()
-    .toFile(HD ? 'tmp/facade-atlas-hd.png' : 'tmp/facade-atlas.png');
+let atlas = sharp({ create: { width: 4 * TILE, height: 4 * TILE, channels: 3, background: '#ffffff' } }).composite(
+    tiles.map((input, i) => ({ input, left: (i % 4) * TILE, top: Math.floor(i / 4) * TILE }))
+);
+if (HD) {
+    const markers = [];
+    for (const grid of ['a', 'b', 'c', 'd']) {
+        const { xmp } = await sharp(`art/raw/hd/images/grid-facade-${grid}.png`).metadata();
+        const marker = readMarker(xmp);
+        if (!marker) {
+            throw new Error(`grid-facade-${grid}.png has lost Meshy's AI-content marker: use the image as downloaded`);
+        }
+        markers.push(marker);
+    }
+    atlas = sharp(await atlas.png().toBuffer()).withXmp(markerXmp(markers));
+}
+await atlas.png().toFile(HD ? 'tmp/facade-atlas-hd.png' : 'tmp/facade-atlas.png');
 console.log('done');

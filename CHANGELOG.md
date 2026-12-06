@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The HD facade atlas keeps the AI-content marker Meshy writes into its images (XMP, with the four source task ids),
+  as Meshy's Terms of Use ask; the optimizer now keeps an image's XMP. The pixels are unchanged.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added
