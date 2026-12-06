@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The HD button is on the pause screen too, at the maintainer's request: switching town there starts a new run, and the
+  pause screen says so.
+
 ### Fixed
 
 - The HD facade atlas keeps the AI-content marker Meshy writes into its images (XMP, with the four source task ids),
