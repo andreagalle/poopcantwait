@@ -28,11 +28,17 @@ const files = readdirSync(projectDir).filter((f) => f.endsWith('.jsonl'));
 
 /**
  * The text a person typed, or null for tool results, task notifications, slash-command wrappers, meta lines, the
- * summary Claude Code writes when a long conversation continues, and messages from other agent sessions.
+ * summary Claude Code writes when a long conversation continues, and messages from other agent sessions. A message the
+ * maintainer sends while the agent is working is queued and reaches the agent in the middle of its turn: the transcript
+ * keeps it as a `queued_command` attachment from a human, not as a user entry, and it counts all the same.
  */
 function typedText(entry) {
-    if (entry.type !== 'user' || entry.isMeta || entry.isCompactSummary) return null;
-    const content = entry.message?.content;
+    const queued =
+        entry.type === 'attachment' &&
+        entry.attachment?.type === 'queued_command' &&
+        entry.attachment.origin?.kind === 'human';
+    if (!queued && (entry.type !== 'user' || entry.isMeta || entry.isCompactSummary)) return null;
+    const content = queued ? entry.attachment.prompt : entry.message?.content;
     let text = '';
     if (typeof content === 'string') {
         text = content;
