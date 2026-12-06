@@ -32,8 +32,19 @@ export async function waitForGame(page: Page): Promise<void> {
 }
 
 /**
- * Opens the game, collects console errors and uncaught exceptions while the test runs, and starts the run from the
- * title screen unless `start` is false.
+ * The felt set unless the query asks for one (`hd=`): the set the game would pick for the runner's connection must not
+ * change what a test sees.
+ */
+export function withQuality(query: string): string {
+    if (/[?&]hd=/.test(query)) {
+        return query;
+    }
+    return query ? `${query}&hd=0` : '?hd=0';
+}
+
+/**
+ * Opens the game (in the felt set unless `query` says `hd=`), collects console errors and uncaught exceptions while the
+ * test runs, and starts the run from the title screen unless `start` is false.
  */
 export async function openGame(page: Page, query = '', start = true): Promise<string[]> {
     const errors: string[] = [];
@@ -44,7 +55,7 @@ export async function openGame(page: Page, query = '', start = true): Promise<st
     });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript({ path: DEVTOOLS_HOOK });
-    await page.goto(`./${query}`);
+    await page.goto(`./${withQuality(query)}`);
     await waitForGame(page);
     if (start) {
         await page.keyboard.press('Enter');

@@ -323,7 +323,7 @@ test('points to the nearest free toilets by path distance, greying the ones Benn
     await page.screenshot({ path: `${SCREENSHOT_DIR}/smoke-indicators.png` });
 
     // At maximum weight, kiosks on streets are out of reach: they show greyed
-    await page.goto('./?seed=42&weight=1');
+    await page.goto('./?seed=42&weight=1&hd=0');
     await waitForGame(page);
     await expect(page.locator('.toilet-indicator.is-unreachable').first()).toContainText('too wide');
     expect(errors).toEqual([]);

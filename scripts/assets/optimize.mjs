@@ -21,13 +21,22 @@ import { dedup, prune, quantize, simplify, textureCompress, weld } from '@gltf-t
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
-/** Budgets from docs/ASSET_PIPELINE.md. Override per asset with --max-triangles (a bus: 6000; a kiosk: 3000). */
+/**
+ * Budgets from docs/ASSET_PIPELINE.md. Override per asset with --max-triangles (a bus: 6000; a kiosk: 3000). The `hd-`
+ * presets are for the HD twins under public/assets/hd/: more triangles and larger textures, with their PBR maps.
+ */
 export const PRESETS = {
     hero: { maxTriangles: 20_000, maxTexture: 1024 },
     vehicle: { maxTriangles: 4_000, maxTexture: 512 },
     prop: { maxTriangles: 1_000, maxTexture: 256 },
     food: { maxTriangles: 1_500, maxTexture: 256 },
-    texture: { maxTriangles: 0, maxTexture: 1024 }
+    texture: { maxTriangles: 0, maxTexture: 1024 },
+    'hd-hero': { maxTriangles: 32_000, maxTexture: 2048 },
+    'hd-vehicle': { maxTriangles: 15_000, maxTexture: 1024 },
+    'hd-prop': { maxTriangles: 8_000, maxTexture: 1024 },
+    'hd-tree': { maxTriangles: 6_000, maxTexture: 1024 },
+    'hd-food': { maxTriangles: 4_500, maxTexture: 512 },
+    'hd-texture': { maxTriangles: 0, maxTexture: 2048 }
 };
 
 const MODEL_EXTENSIONS = new Set(['.glb', '.gltf']);
@@ -118,9 +127,14 @@ export async function optimizeDocument(document, { maxTriangles, maxTexture, qua
     return { before, after: countTriangles(document) };
 }
 
+/**
+ * Resizes and writes WebP. It keeps the input's XMP, where generators such as Meshy declare an image AI-generated: their
+ * terms ask not to remove that marker (docs/ASSET_PIPELINE.md, Provenance).
+ */
 export async function optimizeImage(input, output, maxTexture) {
     await sharp(input)
         .resize({ width: maxTexture, height: maxTexture, fit: 'inside', withoutEnlargement: true })
+        .keepXmp()
         .webp({ quality: 85 })
         .toFile(output);
 }
@@ -147,7 +161,7 @@ export async function main(argv) {
     const preset = PRESETS[options.preset];
     if (!input || !output || !preset) {
         console.error(
-            'Usage: npm run assets:optimize -- <input> <output> --preset <hero|vehicle|prop|food|texture> ' +
+            `Usage: npm run assets:optimize -- <input> <output> --preset <${Object.keys(PRESETS).join('|')}> ` +
                 '[--max-triangles <n>] [--max-texture <px>] [--quantize]'
         );
         return 1;

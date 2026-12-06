@@ -4,7 +4,13 @@ import { parseLaunchParams } from './params';
 
 describe('parseLaunchParams', () => {
     it('defaults to a random seed and no debug aids', () => {
-        expect(parseLaunchParams('')).toEqual({ seed: null, debug: false, weight: null, countdownSeconds: null });
+        expect(parseLaunchParams('')).toEqual({
+            seed: null,
+            debug: false,
+            weight: null,
+            countdownSeconds: null,
+            quality: null
+        });
     });
 
     it('reads the seed and the debug flag', () => {
@@ -12,19 +18,22 @@ describe('parseLaunchParams', () => {
             seed: 42,
             debug: true,
             weight: null,
-            countdownSeconds: null
+            countdownSeconds: null,
+            quality: null
         });
         expect(parseLaunchParams('?debug=true')).toEqual({
             seed: null,
             debug: true,
             weight: null,
-            countdownSeconds: null
+            countdownSeconds: null,
+            quality: null
         });
         expect(parseLaunchParams('?seed=%2012%20')).toEqual({
             seed: 12,
             debug: false,
             weight: null,
-            countdownSeconds: null
+            countdownSeconds: null,
+            quality: null
         });
     });
 
@@ -46,6 +55,15 @@ describe('parseLaunchParams', () => {
         expect(parseLaunchParams('?countdown=0.2').countdownSeconds).toBe(1);
         expect(parseLaunchParams('?countdown=9999').countdownSeconds).toBe(600);
         expect(parseLaunchParams('?countdown=soon').countdownSeconds).toBeNull();
+    });
+
+    it('reads which set of assets to load, HD or felt', () => {
+        expect(parseLaunchParams('?hd=1').quality).toBe('hd');
+        expect(parseLaunchParams('?hd=true').quality).toBe('hd');
+        expect(parseLaunchParams('?hd=0').quality).toBe('sd');
+        expect(parseLaunchParams('?hd=false').quality).toBe('sd');
+        expect(parseLaunchParams('?hd=maybe').quality).toBeNull();
+        expect(parseLaunchParams('?seed=4').quality).toBeNull();
     });
 
     it('ignores malformed values', () => {

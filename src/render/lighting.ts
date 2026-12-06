@@ -1,7 +1,7 @@
-import { Color, Entity, SHADOW_PCF3_32F } from 'playcanvas';
-import type { AppBase } from 'playcanvas';
+import { Color, Entity, EnvLighting, SHADOW_PCF3_32F, TEXTUREPROJECTION_EQUIRECT } from 'playcanvas';
+import type { AppBase, Asset, Texture } from 'playcanvas';
 
-import { CAMERA } from '../config/tuning';
+import { CAMERA, HD } from '../config/tuning';
 
 /**
  * Warm afternoon light (design: *Art direction*): a soft sky-tinted ambient, so shaded sides are never black, and a
@@ -30,4 +30,18 @@ export function addSunlight(app: AppBase): Entity {
     sun.setEulerAngles(35, -35, 0);
     app.root.addChild(sun);
     return sun;
+}
+
+/**
+ * The HD town's sky light: ambient light and reflections from a sky image (`texture.sky`, equirectangular) instead of
+ * one flat colour, so glass, paint and wet leaves catch the sky. Its brightness on the ground matches the felt town's
+ * flat ambient (`HD.skyIntensity`).
+ */
+export function addSkyLighting(app: AppBase, sky: Asset): void {
+    const texture = sky.resource as Texture;
+    texture.projection = TEXTUREPROJECTION_EQUIRECT;
+    const source = EnvLighting.generateLightingSource(texture);
+    app.scene.envAtlas = EnvLighting.generateAtlas(source);
+    source.destroy();
+    app.scene.skyboxIntensity = HD.skyIntensity;
 }

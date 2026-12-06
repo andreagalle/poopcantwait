@@ -753,11 +753,22 @@ sup {
 
 .hud-who {
     gap: 16px;
+    min-width: 0;
 }
 
 .hud-col {
     display: grid;
     gap: 2px;
+}
+
+.hud-col--human,
+.hud-human {
+    min-width: 0;
+}
+
+.hud-col--agent {
+    flex: none;
+    white-space: nowrap;
 }
 
 .hud-human {
@@ -766,13 +777,18 @@ sup {
     gap: 8px;
 }
 
+/* One pip per message: they narrow when there are more than the HUD has room for, so the counts stay on screen */
 .hud-pips {
     display: flex;
-    gap: 3px;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .pip {
+    flex: 0 1 auto;
     width: 9px;
+    min-width: 4px;
     height: 14px;
     border: 2px solid var(--ink);
     border-radius: 3px;
@@ -786,6 +802,7 @@ sup {
 
 .hud-human-n,
 .hud-agent-n {
+    flex: none;
     min-width: 2ch;
     font-size: 22px;
     line-height: 1.05;
@@ -839,21 +856,30 @@ sup {
 
 /* ---------- Stage dots ---------- */
 
+/*
+ * One dot per stage, between the two HUDs: each stage gets an equal share of the height (--stages comes from story.ts),
+ * two thirds for the dot and one third for the gap, up to --dot-max and --gap-max.
+ */
 .dots {
+    --dot-max: 12px;
+    --gap-max: 7px;
+    --share: calc((100vh - 180px) / var(--stages, 40));
+    --dot: clamp(5px, calc(var(--share) * 0.66), var(--dot-max));
     position: fixed;
     top: 50%;
     right: 16px;
     z-index: 20;
     display: grid;
-    gap: 7px;
+    justify-items: center;
+    gap: clamp(1px, calc(var(--share) * 0.34), var(--gap-max));
     translate: 0 -50%;
 }
 
 .dot {
-    width: 12px;
-    height: 12px;
+    width: var(--dot);
+    height: var(--dot);
     padding: 0;
-    border: 2px solid var(--ink);
+    border: clamp(1px, calc(var(--dot) / 6), 2px) solid var(--ink);
     border-radius: 50%;
     background: var(--cream);
     cursor: pointer;
@@ -935,13 +961,13 @@ sup {
 
 @media (max-width: 1100px) {
     .dots {
+        --dot-max: 9px;
+        --gap-max: 5px;
         right: 8px;
-        gap: 5px;
     }
 
-    .dot {
-        width: 9px;
-        height: 9px;
+    .pip {
+        border-width: 1px;
     }
 }
 

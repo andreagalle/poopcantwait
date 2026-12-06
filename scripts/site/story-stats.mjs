@@ -14,7 +14,7 @@
  * times of day, only the project day and how long the agent had been going on its own.
  *
  * A run is the agent's work on its own from one message of the maintainer to the next. Messages that only resume an
- * interrupted session ("continua", "presegui quello che stavi facendo", an interruption) are nudges: they do not end a
+ * interrupted session ("continua", "continua e finisci!", "presegui quello che stavi facendo", an interruption) are nudges: they do not end a
  * run, since at the maintainer's request the story counts the work as if they had never been needed. A run adds up the
  * agent's working time, from each message to its last action before the next one, leaving out the idle time between.
  */
@@ -28,11 +28,17 @@ const files = readdirSync(projectDir).filter((f) => f.endsWith('.jsonl'));
 
 /**
  * The text a person typed, or null for tool results, task notifications, slash-command wrappers, meta lines, the
- * summary Claude Code writes when a long conversation continues, and messages from other agent sessions.
+ * summary Claude Code writes when a long conversation continues, and messages from other agent sessions. A message the
+ * maintainer sends while the agent is working is queued and reaches the agent in the middle of its turn: the transcript
+ * keeps it as a `queued_command` attachment from a human, not as a user entry, and it counts all the same.
  */
 function typedText(entry) {
-    if (entry.type !== 'user' || entry.isMeta || entry.isCompactSummary) return null;
-    const content = entry.message?.content;
+    const queued =
+        entry.type === 'attachment' &&
+        entry.attachment?.type === 'queued_command' &&
+        entry.attachment.origin?.kind === 'human';
+    if (!queued && (entry.type !== 'user' || entry.isMeta || entry.isCompactSummary)) return null;
+    const content = queued ? entry.attachment.prompt : entry.message?.content;
     let text = '';
     if (typeof content === 'string') {
         text = content;
@@ -87,7 +93,9 @@ const hm = (minutes) => `${Math.floor(minutes / 60)}:${String(Math.round(minutes
 
 /** A message that only resumes an interrupted session, and so does not end the agent's run. */
 const isNudge = (text) =>
-    /^(continua|\[Request interrupted by user[^\]]*\]|presegui quello che stavi facendo\b[\s\S]*)$/i.test(text.trim());
+    /^(continua(\s+e\s+finisci)?[\s!.]*|\[Request interrupted by user[^\]]*\]|presegui quello che stavi facendo\b[\s\S]*)$/i.test(
+        text.trim()
+    );
 
 // The agent's working time after each message: from the message to its last action before the next one
 const humanMs = human.map((m) => Date.parse(m.at));

@@ -7,6 +7,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+### Added
+
+- An HD town next to the felt one: every model and texture made again, realistic and much more detailed, with PBR
+  materials (Benny as a velour plush toy on the felt Benny's rig and clips, 13 foods, 5 vehicles, the toilet cabin,
+  7 trees, the hydrant, the facades with the same shops; road signs, traffic light, lamp, bench and bus shelter built in
+  code with sharp vector sign faces). 39 files, 11 MB under `public/assets/hd/`, lit by a sky image.
+- The game picks the set for the connection (felt with the data saver, on 2G or 3G, or under 8 Mbit/s; HD above), and
+  an HD button on the title screen (or H) switches set, remembered on the device. `?hd=1` and `?hd=0` force one. A
+  loading note shows which town is coming and how far along it is.
+- The HD button is on the pause screen too, at the maintainer's request: switching town there starts a new run, and the
+  pause screen says so.
+
+### Fixed
+
+- The HD facade atlas keeps the AI-content marker Meshy writes into its images (XMP, with the four source task ids),
+  as Meshy's Terms of Use ask; the optimizer now keeps an image's XMP. The pixels are unchanged.
+- The story counts the messages the maintainer sends while the agent is working (`npm run story:stats` missed nine,
+  kept in the transcript as queued messages): 72 messages so far, not 63. The runs of M0 to M2 start at message 6,
+  which now has a stage, and the first wait is told as it happened: the session broke off a few minutes into M3.
+- The story's HUD keeps its counts on screen however many messages there are (the pips narrow to fit), and the stage
+  dots share the height between the two HUDs instead of running off the top and the bottom of the window.
+
 ## [0.6.0] - 2026-11-15
 
 ### Added

@@ -575,3 +575,26 @@ export const TOUCH = {
     /** Dragging further than this from the stick's centre pulls the centre along, so turning back is quick. */
     stickRadiusPixels: 56
 } as const;
+
+/**
+ * The two sets of assets (design: *Art direction*, *HD*): the felt town, and its realistic, more detailed twin, a larger
+ * download. Unless the player chose (the HD button on the title screen, or `?hd=1` / `?hd=0`), the game picks HD only
+ * on a connection that reads as fast: `assets/quality.ts`.
+ */
+export const QUALITY = {
+    /**
+     * HD needs a download speed of at least this many Mbit/s: Chromium's `navigator.connection.downlink` (which never
+     * reports more than 10), else the speed the game's own script came in at.
+     */
+    hdMinMbps: 8,
+    /** Connections `navigator.connection.effectiveType` calls this slow get the felt set, whatever the downlink says. */
+    slowConnectionTypes: ['slow-2g', '2g', '3g'],
+    /** A download smaller than this, in bytes, says too little about the connection (TCP is still speeding up). */
+    minProbeBytes: 200_000
+} as const;
+
+/** How the HD town is lit and drawn (design: *Art direction*, *HD*). */
+export const HD = {
+    /** The sky image's light on the scene, ambient and reflections: 0.9 makes the ground as bright as in the felt town. */
+    skyIntensity: 0.9
+} as const;
