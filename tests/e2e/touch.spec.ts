@@ -99,6 +99,11 @@ test('a phone plays with a finger: tap to start, drag to run, buttons to pause a
     const paused = page.locator('.screen-pause');
     await expect(paused).toBeVisible();
     await expect(paused).toContainText('Tap to go on');
+    // The HD button is on the pause screen too, inside the screen
+    const hdBox = (await paused.locator('.screen-hd').boundingBox())!;
+    expect(hdBox.x).toBeGreaterThanOrEqual(0);
+    expect(hdBox.x + hdBox.width).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/touch-pause.png` });
     await expect(page.getByRole('button', { name: 'Pause' })).toBeHidden();
     await page.touchscreen.tap(195, 600);
     await expect(paused).toBeHidden();

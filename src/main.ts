@@ -163,10 +163,11 @@ const playerDebug = params.debug ? new PlayerDebug(mountCityDebugMap(document.bo
 // Screens: the title before the run, pause, game over. The simulation only runs while the run is on screen. On a phone
 // or a tablet they speak of taps instead of keys.
 const touchOnly = touchOnlyDevice();
-// The HD button (or H) on the title screen switches sets: the choice is remembered and the page loads again with it
+// The HD button (or H) on the title and pause screens switches sets: the choice is remembered and the page loads again
+// with it, on the title screen (from the pause screen, that is a new run)
 let screen: Screen = 'title';
 const switchQuality = () => {
-    if (screen !== 'title') {
+    if (screen !== 'title' && screen !== 'paused') {
         return;
     }
     saveQualityChoice(quality === 'hd' ? 'sd' : 'hd');
