@@ -60,7 +60,7 @@ test('the story snaps from stage to stage and moves its HUD along', async ({ pag
     // A link to a stage lands on it, and the HUD shows that moment of the story
     await page.goto('/story/#go');
     await expect(page.locator('#go')).toHaveClass(/is-active/);
-    await expect(page.locator('.hud-human-n')).toHaveText('4');
+    await expect(page.locator('.hud-human-n')).toHaveText('7');
     await expect(page.locator('.hud-t')).toHaveText('Day 1');
     await expect(page.locator('.hud-when')).toHaveText('The human writes');
     await expect(page.locator('.seg.done')).toHaveCount(3);

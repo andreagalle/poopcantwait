@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The HD facade atlas keeps the AI-content marker Meshy writes into its images (XMP, with the four source task ids),
   as Meshy's Terms of Use ask; the optimizer now keeps an image's XMP. The pixels are unchanged.
+- The story counts the messages the maintainer sends while the agent is working (`npm run story:stats` missed nine,
+  kept in the transcript as queued messages): 72 messages so far, not 63. The runs of M0 to M2 start at message 6,
+  which now has a stage, and the first wait is told as it happened: the session broke off a few minutes into M3.
+- The story's HUD keeps its counts on screen however many messages there are (the pips narrow to fit), and the stage
+  dots share the height between the two HUDs instead of running off the top and the bottom of the window.
 
 ## [0.7.0] - 2026-12-05
 

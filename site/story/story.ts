@@ -147,6 +147,8 @@ const dots = stages.map((stage, index) => {
     dotNav.append(dot);
     return dot;
 });
+// The dots share the height between the two HUDs (site/story/story.css, .dots)
+dotNav.style.setProperty('--stages', String(stages.length));
 
 /** Numbers shown in the HUD, animated from what they show now to the stage's values. */
 const shown = { minutes: 0, prs: 0, human: 0, agent: 0 };
