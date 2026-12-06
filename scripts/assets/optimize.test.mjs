@@ -7,6 +7,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { markerXmp, readMarker } from './ai-marker.mjs';
 import { countTriangles, main, PRESETS } from './optimize.mjs';
 
 /** A dense, bumpy grid (about 7,200 triangles) with a 2048 px texture and some extras, written as a GLB. */
@@ -102,6 +103,21 @@ describe('assets:optimize', () => {
         expect(meta.format).toBe('webp');
         expect(meta.width).toBe(1024);
         expect(meta.height).toBe(512);
+    });
+
+    it("keeps an image's XMP, where a generator declares it AI-generated", async () => {
+        const input = path.join(dir, 'generated.png');
+        const output = path.join(dir, 'generated.webp');
+        const xmp = markerXmp([
+            { contentId: 'task-1', system: 'image-model', digitalSourceType: 'trainedAlgorithmicMedia' }
+        ]);
+        await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffcc80' } })
+            .withXmp(xmp)
+            .png()
+            .toFile(input);
+        expect(await main([input, output, '--preset', 'texture'])).toBe(0);
+        const marker = readMarker((await sharp(output).metadata()).xmp);
+        expect(marker).toMatchObject({ aiGenerated: 'true', contentId: 'task-1' });
     });
 
     it('refuses unknown presets, file types and output formats', async () => {
