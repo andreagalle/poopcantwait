@@ -364,10 +364,10 @@ The HUD is an HTML and CSS overlay above the canvas.
   under the gauge and the underpants, which need about 700 px side by side otherwise; the toilet indicators keep
   further from the top and bottom edges, and the work-in-progress banner is hidden. On a touchscreen the pause and mute
   buttons sit in the bottom right corner, above the weight bar on a narrow screen.
-- Screens: title (with controls and the HD button, see _Art direction_, _HD_), pause, game over (score, best scores,
-  "press Enter to play again"). On a touch-only device they say "tap" instead, and the title suggests turning the phone
-  sideways while it is held upright (the fixed vertical field of view shows little of the city to the sides in
-  portrait).
+- Screens: title (with controls and the HD button, see _Art direction_, _HD_), pause (with the HD button too), game
+  over (score, best scores, "press Enter to play again"). On a touch-only device they say "tap" instead, and the title
+  suggests turning the phone sideways while it is held upright (the fixed vertical field of view shows little of the
+  city to the sides in portrait).
   Nothing moves on the title or pause screens, and leaving the page (another tab or window) pauses a run.
 
 ## Audio
@@ -436,9 +436,9 @@ and textures up to 2048 px. The felt set stays, and each player downloads only o
   HD above it. Where the browser reports no speed (Firefox, Safari), the game times the largest file it has downloaded (its
   own script, about 380 kB compressed; else the speed it measured on an earlier visit); with nothing to go on it starts
   in felt, which loads in seconds anywhere.
-- **The HD button** on the title screen (or <kbd>H</kbd>) switches set: it remembers the choice and loads the page again
-  with the other one. Next to it, a note says which town it is and whether the game picked it for the connection. It
-  works only on the title screen, so a run is never cut short.
+- **The HD button** on the title and pause screens (or <kbd>H</kbd>) switches set: it remembers the choice and loads the
+  page again with the other one, on the title screen. Next to it, a note says which town it is and whether the game
+  picked it for the connection. From the pause screen the switch starts a new run, and the pause screen says so.
 - **Loading.** A note at the bottom of the screen shows which town is loading and how far along it is. An HD file that
   fails to load falls back to its felt twin.
 - **Light.** The HD town takes its ambient light and reflections from a sky image (a hazy blue overhead, a warm pale

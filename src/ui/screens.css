@@ -157,3 +157,9 @@
     outline: 3px solid #f2a33a;
     outline-offset: 2px;
 }
+
+.screen-hd-restart {
+    margin-top: -4px;
+    font-size: 13px;
+    opacity: 0.75;
+}
